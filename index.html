@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMSCE OOPS Lab Programs (Java + SQLite JDBC)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top Header */
+    header {
+      background: linear-gradient(90deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    header p { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .jdbc-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #334155;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .jdbc-badge.ok { background: #16a34a; }
+    .jdbc-badge.err { background: #dc2626; }
+
+    /* Layout */
+    .container { display: flex; flex: 1; overflow: hidden; }
+
+    /* Left Sidebar */
+    aside {
+      width: 310px;
+      background: #ffffff;
+      border-right: 1px solid #cbd5e1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+    .program-search {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 0 0 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .program-search:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px #dbeafe; }
+    .sidebar-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      font-weight: 700;
+      margin: 6px 8px 10px;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: #eff6ff; border-color: #bfdbfe; }
+    .nav-item.active { background: #1e3a8a; color: #ffffff; }
+    .nav-num {
+      min-width: 34px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .nav-item.active .nav-num { background: #3b82f6; color: #ffffff; }
+    .nav-label { font-size: 13px; font-weight: 600; line-height: 1.3; }
+
+    /* Right Workspace */
+    main { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .prog-header h2 { font-size: 19px; color: #1e3a8a; margin-bottom: 6px; }
+    .prog-header p { font-size: 13.5px; color: #475569; line-height: 1.5; }
+    .tags { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    /* Form Controls */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: #334155; }
+    .field input, .field select {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+
+    .btn-row { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: #1d4ed8; color: #ffffff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* Terminal Output */
+    .output-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      min-height: 200px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .output-title { font-size: 13px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .output-actions { display: flex; gap: 8px; }
+    .output-actions .btn { padding: 7px 12px; font-size: 12px; }
+    .sample-row { margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>BMSCE Department of Computer Science — OOPS Lab Program</h1>
+    <p>Interactive Java Execution Portal</p>
+  </div>
+  <div id="jdbcStatus" class="jdbc-badge" onclick="checkJDBC()">Checking JDBC...</div>
+</header>
+
+<div class="container">
+  <aside>
+    <div class="sidebar-title">Lab Programs (1 to 10)</div>
+    <input type="text" id="programSearch" class="program-search"
+      placeholder="Search programs..." oninput="renderSidebar(currentActiveId, this.value)">
+    <div id="sidebarList"></div>
+  </aside>
+
+  <main>
+    <div class="card prog-header" id="progHeader"></div>
+    <div class="card" id="progFormContainer"></div>
+    <div class="card">
+      <div class="output-header">
+        <div class="output-title">Java Output Console</div>
+        <div class="output-actions">
+          <button class="btn btn-secondary" type="button" onclick="copyConsole()">Copy</button>
+          <button class="btn btn-danger" type="button" onclick="clearConsole()">Clear</button>
+        </div>
+      </div>
+      <div id="outputConsole" class="output-box">Select a lab program, enter input values, and click Submit to execute in Java + SQLite JDBC...</div>
+    </div>
+  </main>
+</div>
+
+<script>
+const PROGRAMS = [
+  {
+    id: "1", label: "Student Class & Objects",
+    desc: "Create class Student (USN, Name) with accept & display methods, instantiate multiple Student objects, and persist via JDBC.",
+    tags: ["Classes & Objects", "JDBC: students"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Student 1 USN</label><input id="usn1" placeholder="e.g., 1BM25CS001"></div>
+        <div class="field"><label>Student 1 Name</label><input id="name1" placeholder="e.g., Aarav Sharma"></div>
+        <div class="field"><label>Student 2 USN (Optional)</label><input id="usn2" placeholder="e.g., 1BM25CS002"></div>
+        <div class="field"><label>Student 2 Name (Optional)</label><input id="name2" placeholder="e.g., Diya Nair"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('1', {action:'add', usn1:v('usn1'), name1:v('name1'), usn2:v('usn2'), name2:v('name2')})">Submit &amp; Display Students</button>
+        <button class="btn btn-secondary" onclick="submitProg('1', {action:'display'})">View All from DB</button>
+      </div>`
+  },
+  {
+    id: "2", label: "Book Class & Overloading",
+    desc: "Book constructor, static counter, overloaded search(id) & search(title), and costlier book object comparison with JDBC.",
+    tags: ["Constructor", "Overloading", "Static Member", "JDBC: books"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Book ID</label><input id="bookId" type="number" placeholder="101"></div>
+        <div class="field"><label>Title</label><input id="title" placeholder="Effective Java"></div>
+        <div class="field"><label>Author</label><input id="author" placeholder="Joshua Bloch"></div>
+        <div class="field"><label>Price (Rs.)</label><input id="price" type="number" step="0.01" placeholder="650"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('2', {action:'add', bookId:v('bookId'), title:v('title'), author:v('author'), price:v('price')})">Submit (Add Book)</button>
+        <button class="btn btn-secondary" onclick="submitProg('2', {action:'display'})">Display All &amp; Count</button>
+      </div>
+      <div class="form-grid" style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
+        <div class="field"><label>Search by Book ID</label><input id="searchId" type="number" placeholder="101"></div>
+        <div class="field"><label>Search by Title</label><input id="searchTitle" placeholder="Effective Java"></div>
+        <div class="field"><label>Compare Book ID 1</label><input id="cmpId1" type="number" placeholder="101"></div>
+        <div class="field"><label>Compare Book ID 2</label><input id="cmpId2" type="number" placeholder="102"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="submitProg('2', {action:'searchById', searchId:v('searchId')})">Search by ID</button>
+        <button class="btn btn-secondary" onclick="submitProg('2', {action:'searchByTitle', searchTitle:v('searchTitle')})">Search by Title</button>
+        <button class="btn btn-primary" onclick="submitProg('2', {action:'compare', cmpId1:v('cmpId1'), cmpId2:v('cmpId2')})">Find Costlier Book</button>
+      </div>`
+  },
+  {
+    id: "3a", label: "Energy Source (Abstract)",
+    desc: "Abstract class EnergySource with SolarEnergy (/5000) & WindEnergy (/8000) using Dynamic Method Dispatch + JDBC.",
+    tags: ["Abstract Class", "Dynamic Method Dispatch", "JDBC: energy_sources"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Source ID</label><input id="sourceId" placeholder="ENG-01"></div>
+        <div class="field"><label>Source Name</label><input id="sourceName" placeholder="BMSCE Rooftop Solar"></div>
+        <div class="field"><label>Source Type</label>
+          <select id="sourceType"><option value="Solar">Solar Energy (Max 5000 kWh)</option><option value="Wind">Wind Energy (Max 8000 kWh)</option></select>
+        </div>
+        <div class="field"><label>Energy Generated (kWh)</label><input id="energyKwh" type="number" step="0.1" placeholder="3750"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('3a', {sourceId:v('sourceId'), sourceName:v('sourceName'), sourceType:v('sourceType'), energyKwh:v('energyKwh')})">Submit &amp; Calculate Efficiency</button>
+      </div>`
+  },
+  {
+    id: "3b", label: "Parking Charge (Interface)",
+    desc: "Interface ParkingCharge implemented by TwoWheeler & FourWheeler extending VehicleParking with Runtime Polymorphism + JDBC.",
+    tags: ["Interface", "Runtime Polymorphism", "JDBC: parking_records"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Vehicle Number</label><input id="vehicleNo" placeholder="KA-01-MJ-2025"></div>
+        <div class="field"><label>Vehicle Type</label>
+          <select id="vehicleType">
+            <option value="TwoWheeler">Two Wheeler (Rs.20/hr first 2h, Rs.10/hr extra)</option>
+            <option value="FourWheeler">Four Wheeler (Rs.50/hr first 2h, Rs.30/hr extra)</option>
+          </select>
+        </div>
+        <div class="field"><label>Parking Hours</label><input id="hours" type="number" min="1" placeholder="5"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('3b', {vehicleNo:v('vehicleNo'), vehicleType:v('vehicleType'), hours:v('hours')})">Submit &amp; Calculate Charge</button>
+      </div>`
+  },
+  {
+    id: "4", label: "Banking Packages",
+    desc: "Package 'transaction' (Account deposit/withdraw) + Package 'reports' (TransactionReport) imported into main app with JDBC.",
+    tags: ["Packages", "JDBC: bank_accounts & bank_transactions"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Account Number</label><input id="accountNo" placeholder="ACC1001"></div>
+        <div class="field"><label>Amount (Rs.)</label><input id="amount" type="number" step="0.01" placeholder="5000"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('4', {action:'create', accountNo:v('accountNo'), amount:v('amount')})">Create Account</button>
+        <button class="btn btn-primary" onclick="submitProg('4', {action:'deposit', accountNo:v('accountNo'), amount:v('amount')})">Deposit</button>
+        <button class="btn btn-danger" onclick="submitProg('4', {action:'withdraw', accountNo:v('accountNo'), amount:v('amount')})">Withdraw</button>
+        <button class="btn btn-secondary" onclick="submitProg('4', {action:'report', accountNo:v('accountNo'), amount:'0'})">Generate Report</button>
+      </div>`
+  },
+  {
+    id: "5", label: "Railway Reservation (Exceptions)",
+    desc: "Handles non-numeric input, invalid seat range (1-60), custom SeatAlreadyBookedException, multiple catch blocks & finally.",
+    tags: ["Custom Exception", "Multiple Catch", "Finally", "JDBC: railway_reservations"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Seat Number (Try 1-60, 99, or 'abc')</label><input id="seatNo" type="text" placeholder="15"></div>
+        <div class="field"><label>Passenger Name</label><input id="passengerName" placeholder="Karthik Rao"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('5', {action:'reserve', seatNo:v('seatNo'), passengerName:v('passengerName')})">Submit (Reserve Seat)</button>
+        <button class="btn btn-secondary" onclick="submitProg('5', {action:'view'})">View Booked Seats</button>
+        <button class="btn btn-danger" onclick="submitProg('5', {action:'reset'})">Reset All Seats</button>
+      </div>`
+  },
+  {
+    id: "6", label: "Email String Operations",
+    desc: "Performs all 10 String operations (length, username, domain check, lowercase, startsWith, endsWith, replace, contains, trim, equalsIgnoreCase).",
+    tags: ["String API", "JDBC: email_analysis_logs"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Student Email (Try leading/trailing spaces)</label><input id="email1" value="  1bm25cs001.cse@bmsce.ac.in  "></div>
+        <div class="field"><label>Prefix to Check</label><input id="prefix" value="1bm25"></div>
+        <div class="field"><label>Substring to Check (contains)</label><input id="containsSeq" value="cse"></div>
+        <div class="field"><label>Second Email (Ignore-Case Compare)</label><input id="email2" value="1BM25CS001.CSE@BMSCE.AC.IN"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('6', {email1:document.getElementById('email1').value, prefix:v('prefix'), containsSeq:v('containsSeq'), email2:v('email2')})">Submit &amp; Analyze Email</button>
+      </div>`
+  },
+  {
+    id: "7", label: "Bus Reservation (Threads)",
+    desc: "Simulates concurrent threads booking the same bus seat to compare Race Condition (unsynchronized) vs Thread-Safe (synchronized).",
+    tags: ["Multithreading", "Synchronization", "JDBC: bus_bookings"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Contested Seat Number</label><input id="busSeat" type="number" value="12"></div>
+        <div class="field"><label>Concurrent Customers (comma-separated)</label><input id="customers" value="Aarav, Diya, Rohan"></div>
+        <div class="field"><label>Execution Mode</label>
+          <select id="syncMode">
+            <option value="both">Compare Both (Race Condition vs Synchronized)</option>
+            <option value="unsafe">Unsafe Only (Show Race Condition)</option>
+            <option value="safe">Synchronized Only (Thread-Safe)</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('7', {seatNo:v('busSeat'), customers:v('customers'), mode:v('syncMode')})">Submit &amp; Launch Threads</button>
+      </div>`
+  },
+  {
+    id: "8", label: "Exam Result (Enum/Autoboxing)",
+    desc: "Enum Result {PASS, FAIL, ABSENT} with Integer wrapper autoboxing/unboxing (Marks >= 40 PASS, < 40 FAIL, -1 ABSENT).",
+    tags: ["Enum", "Autoboxing & Unboxing", "JDBC: exam_results"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Student USN</label><input id="exUsn" placeholder="1BM25CS010"></div>
+        <div class="field"><label>Student Name</label><input id="exName" placeholder="Meera Iyer"></div>
+        <div class="field"><label>Marks (-1 for ABSENT)</label><input id="exMarks" type="number" placeholder="78"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('8', {usn:v('exUsn'), name:v('exName'), marks:v('exMarks')})">Submit &amp; Evaluate Result</button>
+      </div>`
+  },
+  {
+    id: "9", label: "Hospital Records (Generics)",
+    desc: "Generic class PatientRecord<T1, T2> demonstrating alphanumeric <String, String> and numeric <Integer, String> via BufferedReader + JDBC.",
+    tags: ["Generics", "BufferedReader", "JDBC: patient_records"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Alphanumeric Patient ID (String)</label><input id="alphaId" placeholder="PAT-2026A"></div>
+        <div class="field"><label>Assigned Doctor (Record 1)</label><input id="alphaDoctor" placeholder="Dr. Kulkarni"></div>
+        <div class="field"><label>Numeric Patient ID (Integer)</label><input id="numId" type="number" placeholder="5042"></div>
+        <div class="field"><label>Assigned Doctor (Record 2)</label><input id="numDoctor" placeholder="Dr. Ananya"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('9', {alphaId:v('alphaId'), alphaDoctor:v('alphaDoctor'), numId:v('numId'), numDoctor:v('numDoctor')})">Submit Generic Records</button>
+      </div>`
+  },
+  {
+    id: "10a", label: "Bus Route (LinkedList)",
+    desc: "Manage ordered bus stops using LinkedList (add first/last/at position, remove by name/position, search, display) synced with JDBC.",
+    tags: ["LinkedList", "JDBC: bus_routes"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>Bus Stop Name</label><input id="stopName" placeholder="Banashankari"></div>
+        <div class="field"><label>Position (0-based index)</label><input id="position" type="number" min="0" placeholder="0"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('10a', {action:'addFirst', stopName:v('stopName')})">Add at Beginning</button>
+        <button class="btn btn-primary" onclick="submitProg('10a', {action:'addLast', stopName:v('stopName')})">Add at End</button>
+        <button class="btn btn-primary" onclick="submitProg('10a', {action:'addAt', stopName:v('stopName'), position:v('position')})">Add at Position</button>
+        <button class="btn btn-secondary" onclick="submitProg('10a', {action:'search', stopName:v('stopName')})">Search Stop</button>
+        <button class="btn btn-danger" onclick="submitProg('10a', {action:'removeName', stopName:v('stopName')})">Remove by Name</button>
+        <button class="btn btn-danger" onclick="submitProg('10a', {action:'removePos', position:v('position')})">Remove by Position</button>
+        <button class="btn btn-secondary" onclick="submitProg('10a', {action:'display'})">Display Route</button>
+      </div>`
+  },
+  {
+    id: "10b", label: "Placement System (Collections)",
+    desc: "Store students in ArrayList & HashMap<USN, Student>; register, search by USN, remove, and display via Iterator + JDBC.",
+    tags: ["ArrayList", "HashMap", "Iterator", "JDBC: placement_students"],
+    html: `
+      <div class="form-grid">
+        <div class="field"><label>USN</label><input id="plUsn" placeholder="1BM25CS055"></div>
+        <div class="field"><label>Name</label><input id="plName" placeholder="Rohan Verma"></div>
+        <div class="field"><label>Branch</label><input id="plBranch" placeholder="CSE"></div>
+        <div class="field"><label>CGPA</label><input id="plCgpa" type="number" step="0.01" placeholder="9.25"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitProg('10b', {action:'register', usn:v('plUsn'), name:v('plName'), branch:v('plBranch'), cgpa:v('plCgpa')})">Submit (Register)</button>
+        <button class="btn btn-secondary" onclick="submitProg('10b', {action:'search', usn:v('plUsn')})">Search by USN</button>
+        <button class="btn btn-danger" onclick="submitProg('10b', {action:'remove', usn:v('plUsn')})">Remove by USN</button>
+        <button class="btn btn-secondary" onclick="submitProg('10b', {action:'display'})">Display All (Iterator)</button>
+      </div>`
+  }
+];
+
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : "";
+}
+
+let currentActiveId = "1";
+
+function renderSidebar(activeId, search = "") {
+  const list = document.getElementById("sidebarList");
+  const query = search.toLowerCase().trim();
+  const filteredPrograms = PROGRAMS.filter(p =>
+    p.id.toLowerCase().includes(query) ||
+    p.label.toLowerCase().includes(query) ||
+    p.desc.toLowerCase().includes(query)
+  );
+
+  if (filteredPrograms.length === 0) {
+    list.innerHTML = "<p style='padding:10px;color:#64748b;font-size:13px;'>No programs found.</p>";
+    return;
+  }
+
+  list.innerHTML = filteredPrograms.map(p => `
+    <button class="nav-item ${p.id === activeId ? 'active' : ''}" onclick="selectProgram('${p.id}')">
+      <span class="nav-num">${p.id}</span>
+      <span class="nav-label">${p.label}</span>
+    </button>
+  `).join("");
+}
+
+function selectProgram(id) {
+  currentActiveId = id;
+  const p = PROGRAMS.find(x => x.id === id);
+  const search = document.getElementById("programSearch").value;
+  renderSidebar(id, search);
+  document.getElementById("progHeader").innerHTML = `
+    <h2>Lab Program ${p.id}: ${p.label}</h2>
+    <p>${p.desc}</p>
+    <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+  `;
+  document.getElementById("progFormContainer").innerHTML = p.html + `
+    <div class="btn-row sample-row">
+      <button class="btn btn-secondary" type="button" onclick="fillSampleData('${p.id}')">Fill Sample Data</button>
+    </div>`;
+  document.getElementById("outputConsole").textContent = `Ready to run Lab Program ${p.id} on Java + SQLite JDBC backend...`;
+}
+
+const SAMPLE_DATA = {
+  "1": { usn1:"1BM25CS001", name1:"Aarav Sharma", usn2:"1BM25CS002", name2:"Diya Nair" },
+  "2": { bookId:"101", title:"Effective Java", author:"Joshua Bloch", price:"650", searchId:"101", searchTitle:"Effective Java", cmpId1:"101", cmpId2:"102" },
+  "3a": { sourceId:"ENG-01", sourceName:"BMSCE Rooftop Solar", sourceType:"Solar", energyKwh:"3750" },
+  "3b": { vehicleNo:"KA-01-MJ-2025", vehicleType:"FourWheeler", hours:"5" },
+  "4": { accountNo:"ACC1001", amount:"5000" },
+  "5": { seatNo:"15", passengerName:"Karthik Rao" },
+  "6": { email1:"  1bm25cs001.cse@bmsce.ac.in  ", prefix:"1bm25", containsSeq:"cse", email2:"1BM25CS001.CSE@BMSCE.AC.IN" },
+  "7": { busSeat:"12", customers:"Aarav, Diya, Rohan", syncMode:"both" },
+  "8": { exUsn:"1BM25CS010", exName:"Meera Iyer", exMarks:"78" },
+  "9": { alphaId:"PAT-2026A", alphaDoctor:"Dr. Kulkarni", numId:"5042", numDoctor:"Dr. Ananya" },
+  "10a": { stopName:"Banashankari", position:"1" },
+  "10b": { plUsn:"1BM25CS055", plName:"Rohan Verma", plBranch:"CSE", plCgpa:"9.25" }
+};
+
+function fillSampleData(progId) {
+  const sample = SAMPLE_DATA[progId] || {};
+  Object.entries(sample).forEach(([id, value]) => {
+    const field = document.getElementById(id);
+    if (field) field.value = value;
+  });
+  document.getElementById("outputConsole").textContent =
+    `Sample data filled for Lab Program ${progId}. Review the values and click the required operation to execute.`;
+}
+
+function clearConsole() {
+  document.getElementById("outputConsole").textContent = "";
+}
+
+async function copyConsole() {
+  const output = document.getElementById("outputConsole");
+  const text = output.innerText || output.textContent || "";
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      temp.remove();
+    }
+    const button = document.querySelector(".output-actions button");
+    const original = button.textContent;
+    button.textContent = "Copied!";
+    setTimeout(() => button.textContent = original, 1200);
+  } catch (err) {
+    alert("Unable to copy output. Please select and copy it manually.");
+  }
+}
+
+async function submitProg(progId, data) {
+  const out = document.getElementById("outputConsole");
+  out.textContent = "Executing Java backend & SQLite JDBC query...";
+  const body = new URLSearchParams({ prog: progId, ...data });
+  try {
+    const res = await fetch("/api/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    });
+    const text = await res.text();
+    out.textContent = text;
+  } catch (err) {
+    out.textContent = "Network Error: Make sure LabServer.java is running on http://localhost:8080\n" + err;
+  }
+}
+
+async function checkJDBC() {
+  const badge = document.getElementById("jdbcStatus");
+  try {
+    const res = await fetch("/api/health");
+    const txt = await res.text();
+    badge.textContent = txt;
+    badge.className = "jdbc-badge " + (res.ok ? "ok" : "err");
+  } catch {
+    badge.textContent = "Java Server Offline";
+    badge.className = "jdbc-badge err";
+  }
+}
+
+// Initialize on load
+selectProgram("1");
+checkJDBC();
+</script>
+</body>
+</html>

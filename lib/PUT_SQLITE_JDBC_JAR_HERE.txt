@@ -1,0 +1,10 @@
+Place your downloaded SQLite JDBC driver JAR file directly inside this 'lib' folder.
+
+Download link:
+https://github.com/xerial/sqlite-jdbc/releases
+
+File to download:
+sqlite-jdbc-3.54.1.0.jar (or latest sqlite-jdbc-3.x.x.jar — NOT -sources, -javadoc, or -without-natives)
+
+Once placed here, your lib folder should contain:
+lib/sqlite-jdbc-3.54.1.0.jar
