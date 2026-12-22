@@ -1,0 +1,4 @@
+*.class
+*.db
+*.sqlite
+*.sqlite3

@@ -4,9 +4,16 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class DBConnection {
-    private static final String URL = "jdbc:sqlite:bmsce_oops_lab.db";
+    // Render sets DB_PATH=/var/data/bmsce_oops_lab.db.
+    // Locally, the database remains bmsce_oops_lab.db in the project folder.
+    private static final String DB_PATH =
+        System.getenv().getOrDefault("DB_PATH", "bmsce_oops_lab.db");
+    private static final String URL = "jdbc:sqlite:" + DB_PATH;
 
     static {
         try {
@@ -21,6 +28,15 @@ public class DBConnection {
     }
 
     public static void initDatabase() throws SQLException {
+        try {
+            Path dbPath = Paths.get(DB_PATH).toAbsolutePath().getParent();
+            if (dbPath != null) {
+                Files.createDirectories(dbPath);
+            }
+        } catch (Exception e) {
+            throw new SQLException("Could not create SQLite database directory: " + e.getMessage(), e);
+        }
+
         String[] tables = {
             // Program 1: Student
             "CREATE TABLE IF NOT EXISTS students (" +
@@ -117,7 +133,7 @@ public class DBConnection {
             for (String ddl : tables) {
                 st.execute(ddl);
             }
-            System.out.println("SQLite JDBC initialized: bmsce_oops_lab.db (13 tables ready)");
+            System.out.println("SQLite JDBC initialized: " + DB_PATH + " (13 tables ready)");
         }
     }
 }
